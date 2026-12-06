@@ -1,0 +1,18 @@
+# Keeps dependencies, the base image and the pinned action SHAs up to date.
+# Each update arrives as a pull request, which then goes through the pipeline.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown:
+      default-days: 7 # don't adopt brand-new releases instantly; gives time for compromises to surface
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule: { interval: monthly }

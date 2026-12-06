@@ -1,0 +1,33 @@
+# Custom Semgrep rules for this project, run alongside the public rule packs.
+# Writing your own rules is how security teams encode "never do this here".
+
+rules:
+  - id: sql-built-from-strings
+    message: >-
+      SQL query built with string formatting or concatenation. Pass user input
+      as parameters instead: db.execute("... WHERE id = ?", (value,)).
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.execute(f"...", ...)
+          - pattern: $DB.execute("..." % $X, ...)
+          - pattern: $DB.execute("...".format(...), ...)
+          - pattern: $DB.execute("..." + $X, ...)
+          - pattern: $DB.execute($X + "...", ...)
+
+  - id: no-hardcoded-db-password
+    message: Credential assigned from a string literal. Read it from the environment or a secret manager.
+    severity: ERROR
+    languages: [python]
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(password|passwd|secret|api_?key|token).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: .{8,}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.db
+*.sarif
+sbom*.json
+.terraform/
+*.tfstate*
+*.tfvars
+.env
