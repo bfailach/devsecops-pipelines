@@ -13,6 +13,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     NOTES_DB_PATH=/data/notes.db
 
+# Apply OS security patches that landed after the base image was built, and
+# remove pip, which isn't needed at runtime and bundles its own libraries
+# (urllib3, msgpack, ...) that the image scanner would flag.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip setuptools wheel
+
 # Run as an unprivileged user, never as root.
 RUN groupadd --system app && useradd --system --gid app --no-create-home app \
     && mkdir /data && chown app:app /data
