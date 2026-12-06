@@ -3,12 +3,12 @@
 # Tip: pin the base image by digest (python:3.13-slim@sha256:...) and let
 # Dependabot bump it, so a rebuilt tag can't change your image silently.
 
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 WORKDIR /build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     NOTES_DB_PATH=/data/notes.db
